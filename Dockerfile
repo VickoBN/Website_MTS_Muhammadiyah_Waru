@@ -1,10 +1,11 @@
-FROM python:3.14-slim
+FROM python:3.13-slim
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 ENV PYTHONUNBUFFERED=1
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
+ENV UV_PYTHON_PREFERENCE=only-system
 ENV PATH=/app/.venv/bin:$PATH
 
 WORKDIR /app
