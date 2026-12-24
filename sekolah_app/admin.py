@@ -1,6 +1,9 @@
 from django.contrib import admin
 
-from .models import DataSekolah, Guru, Kelas, ProfilSekolah, StrukturOrganisasi
+from .models import (
+    Agenda, Berita, DataSekolah, Dokumen, Fasilitas, Guru, Kelas,
+    ProfilSekolah, Program, StrukturOrganisasi, TautanTerkait,
+)
 
 admin.site.site_header = 'Admin Website MTs Muhammadiyah Waru'
 admin.site.site_title = 'Admin MTs Muhammadiyah Waru'
@@ -45,3 +48,44 @@ class KelasAdmin(admin.ModelAdmin):
     list_display = ('nama', 'tingkat', 'wali_kelas', 'laki_laki', 'perempuan', 'jumlah')
     list_filter = ('tingkat',)
     search_fields = ('nama', 'wali_kelas')
+
+
+@admin.register(Program)
+class ProgramAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'urutan')
+    list_editable = ('urutan',)
+
+
+@admin.register(Fasilitas)
+class FasilitasAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'jumlah', 'urutan')
+    list_editable = ('urutan',)
+    search_fields = ('nama',)
+
+
+@admin.register(Berita)
+class BeritaAdmin(admin.ModelAdmin):
+    list_display = ('judul', 'status', 'tanggal_terbit')
+    list_filter = ('status',)
+    search_fields = ('judul', 'ringkasan')
+    prepopulated_fields = {'slug': ('judul',)}
+    date_hierarchy = 'tanggal_terbit'
+
+
+@admin.register(Agenda)
+class AgendaAdmin(admin.ModelAdmin):
+    list_display = ('nama_kegiatan', 'waktu_mulai', 'tempat')
+    list_filter = ('waktu_mulai',)
+    search_fields = ('nama_kegiatan', 'tempat')
+
+
+@admin.register(Dokumen)
+class DokumenAdmin(admin.ModelAdmin):
+    list_display = ('judul', 'tanggal_unggah')
+    search_fields = ('judul',)
+
+
+@admin.register(TautanTerkait)
+class TautanTerkaitAdmin(admin.ModelAdmin):
+    list_display = ('nama', 'url', 'urutan')
+    list_editable = ('urutan',)
