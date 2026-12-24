@@ -50,3 +50,65 @@ class DataSekolah(models.Model):
 
     def __str__(self):
         return f'{self.label}: {self.nilai}'
+
+
+class StrukturOrganisasi(models.Model):
+    class Kelompok(models.TextChoices):
+        PIMPINAN = 'pimpinan', 'Pimpinan madrasah'
+        GURU_MAPEL = 'guru_mapel', 'Guru mata pelajaran'
+        STAF = 'staf', 'Tata usaha dan operator'
+
+    nama = models.CharField(max_length=150)
+    jabatan = models.CharField(max_length=100)
+    kelompok = models.CharField(max_length=20, choices=Kelompok.choices)
+    urutan = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['urutan', 'id']
+        verbose_name = 'Struktur organisasi'
+        verbose_name_plural = 'Struktur organisasi'
+
+    def __str__(self):
+        return f'{self.jabatan}: {self.nama}'
+
+
+class Guru(models.Model):
+    class Jenis(models.TextChoices):
+        GURU = 'guru', 'Guru'
+        TENDIK = 'tendik', 'Tenaga kependidikan'
+
+    nama = models.CharField(max_length=150)
+    pendidikan = models.CharField(max_length=150, blank=True)
+    jenis = models.CharField(max_length=10, choices=Jenis.choices, default=Jenis.GURU)
+    urutan = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['urutan', 'nama']
+        verbose_name_plural = 'Guru dan tenaga kependidikan'
+
+    def __str__(self):
+        return self.nama
+
+
+class Kelas(models.Model):
+    class Tingkat(models.IntegerChoices):
+        KELAS_7 = 7, 'Kelas 7'
+        KELAS_8 = 8, 'Kelas 8'
+        KELAS_9 = 9, 'Kelas 9'
+
+    nama = models.CharField(max_length=10, help_text='Contoh: 7A')
+    tingkat = models.PositiveSmallIntegerField(choices=Tingkat.choices)
+    laki_laki = models.PositiveIntegerField(default=0)
+    perempuan = models.PositiveIntegerField(default=0)
+    wali_kelas = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        ordering = ['nama']
+        verbose_name_plural = 'Kelas'
+
+    def __str__(self):
+        return self.nama
+
+    @property
+    def jumlah(self):
+        return self.laki_laki + self.perempuan
