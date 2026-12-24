@@ -1,9 +1,13 @@
 from django.core.management.base import BaseCommand
 
 from sekolah_app.models import (
-    DataSekolah, Guru, Kelas, ProfilSekolah, StrukturOrganisasi,
+    DataSekolah, Fasilitas, Guru, Kelas, ProfilSekolah, Program,
+    StrukturOrganisasi, TautanTerkait,
 )
 
+# Semua data berasal dari dokumen PROFIL MTS MUHAMMADIYAH WARU.
+# Jangan menambah data karangan. Telepon dan email tidak ada di dokumen,
+# jadi dikosongkan.
 
 MISI = [
     'Meningkatkan ketaqwaan serta terbentuknya jiwa dan perilaku islami.',
@@ -89,6 +93,7 @@ STAF = [
     ('Operator', 'Mei Rahmaningrum, S.Sos'),
 ]
 
+# Tabel Data Guru. Nomor 19 tidak ada di dokumen, jadi tidak diisi.
 GURU = [
     ('Muh Nur Hasan Al Fathoni, S.S., M.Pd.I', 'S1 Sastra Arab, Magister Pendidikan Islam'),
     ('Sabar Wiyono, S.Pd', 'S1 Pendidikan Bahasa Indonesia'),
@@ -118,7 +123,7 @@ TENDIK = [
     ('Syah Kalis, S.Si', 'S1 Biologi'),
 ]
 
-
+# Data siswa per 11 November 2019: (kelas, tingkat, laki-laki, perempuan, wali kelas).
 KELAS = [
     ('7A', 7, 18, 10, 'Yusi Wihanarto, S.Sn'),
     ('7B', 7, 20, 0, 'Arin Nurhayati, M.Pd'),
@@ -132,6 +137,32 @@ KELAS = [
     ('9E', 9, 8, 9, 'Fajar Efriliyanto, S.Pd'),
 ]
 
+PROGRAM = ['Reguler', 'Tahfidz', 'Multimedia']
+
+FASILITAS = [
+    ('Ruang Kelas', '12 ruang'),
+    ('Kantor', '1 ruang'),
+    ('Mushola', '1 ruang'),
+    ('R. BK', '1 ruang'),
+    ('Kamar Mandi Putra', '5 ruang'),
+    ('Kamar Mandi Putri', '4 ruang'),
+    ('Lapangan Futsal', '1'),
+    ('Lapangan Voli', '1'),
+    ('Lab. Komputer', '1 ruang'),
+    ('Ruang TU', '1 ruang'),
+    ('Ruang Kepala', '1 ruang'),
+    ('KM. Guru', '2 ruang'),
+    ('Koperasi', '1 ruang'),
+    ('UKS', '1 ruang'),
+    ('Parkir', '1'),
+]
+
+TAUTAN = [
+    ('PP Muhammadiyah', 'https://muhammadiyah.or.id', 1),
+    # WAJIB ditambah: situs resmi PDM Kabupaten Sukoharjo dan PWM Jawa Tengah.
+    # Cari URL-nya, buka satu per satu sampai terbukti bisa diakses, baru tambahkan.
+]
+
 
 class Command(BaseCommand):
     help = 'Mengisi data riil MTs Muhammadiyah Waru.'
@@ -142,6 +173,9 @@ class Command(BaseCommand):
         self.isi_struktur()
         self.isi_guru()
         self.isi_kelas()
+        self.isi_program()
+        self.isi_fasilitas()
+        self.isi_tautan()
         self.stdout.write(self.style.SUCCESS('Data MTs Muhammadiyah Waru berhasil diisi.'))
 
     def isi_profil(self):
@@ -193,4 +227,20 @@ class Command(BaseCommand):
                     'tingkat': tingkat, 'laki_laki': laki,
                     'perempuan': perempuan, 'wali_kelas': wali,
                 },
+            )
+
+    def isi_program(self):
+        for urutan, nama in enumerate(PROGRAM, start=1):
+            Program.objects.update_or_create(nama=nama, defaults={'urutan': urutan})
+
+    def isi_fasilitas(self):
+        for urutan, (nama, jumlah) in enumerate(FASILITAS, start=1):
+            Fasilitas.objects.update_or_create(
+                nama=nama, defaults={'jumlah': jumlah, 'urutan': urutan},
+            )
+
+    def isi_tautan(self):
+        for nama, url, urutan in TAUTAN:
+            TautanTerkait.objects.get_or_create(
+                nama=nama, defaults={'url': url, 'urutan': urutan},
             )
